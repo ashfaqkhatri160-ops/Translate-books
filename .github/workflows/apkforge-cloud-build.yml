@@ -8,7 +8,7 @@ on:
         required: false
         type: choice
         options: [ release, debug ]
-        default: 'release'
+        default: 'debug'
       output_format:
         description: 'Output artifact (apk or aab)'
         required: false
