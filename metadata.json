@@ -1,0 +1,6 @@
+{
+  "name": "ApkForge",
+  "description": "One-click ZIP to real signed Android APK builder with automatic missing-file generation, error resolution, keystore manager, and APK inspector.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

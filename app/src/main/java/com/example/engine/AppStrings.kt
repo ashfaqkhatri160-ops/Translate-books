@@ -1,0 +1,238 @@
+package com.example.engine
+
+/**
+ * Supported UI and AI explanation languages for ApkForge Studio.
+ * Urdu (`ur`) and Arabic (`ar`) automatically enable RTL layout direction.
+ */
+enum class AppLanguage(
+    val code: String,
+    val nativeLabel: String,
+    val englishName: String,
+    val isRtl: Boolean,
+) {
+    EN("en", "English", "English", false),
+    UR("ur", "اردو", "Urdu", true),
+    HI("hi", "हिन्दी", "Hindi", false),
+    AR("ar", "العربية", "Arabic", true);
+
+    fun aiInstruction(): String = when (this) {
+        EN -> "Respond in clear English."
+        UR -> "Respond in clear Urdu (اردو script) while keeping code, commands, file paths, and identifiers in English."
+        HI -> "Respond in clear Hindi (हिन्दी Devanagari script) while keeping code, commands, file paths, and identifiers in English."
+        AR -> "Respond in clear Arabic (العربية script) while keeping code, commands, file paths, and identifiers in English."
+    }
+
+    companion object {
+        fun fromCode(code: String?): AppLanguage =
+            entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: EN
+    }
+}
+
+/**
+ * Localized UI string bundle for core navigation, headers, actions, and status surfaces.
+ */
+data class LocalizedStrings(
+    val appTitle: String,
+    val tabForge: String,
+    val tabFiles: String,
+    val tabCloud: String,
+    val tabKeys: String,
+    val tabTools: String,
+    val buildModeTitle: String,
+    val offlineLabel: String,
+    val onlineLabel: String,
+    val buildOfflineCta: String,
+    val buildOnlineCta: String,
+    val configureOnlineCta: String,
+    val settingsTitle: String,
+    val languageSectionTitle: String,
+    val autoSwitchOnlineLabel: String,
+    val cloudNotifyLabel: String,
+    val aiAssistantTitle: String,
+    val aiLanguageBadgePrefix: String,
+    val uploadSecretsTitle: String,
+    val exportKeystoreB64Label: String,
+    val branchLabel: String,
+    val variantLabel: String,
+    val downloadLogLabel: String,
+    val compareOfflineOnlineLabel: String,
+    val analyticsTitle: String,
+    val iconSplashStudioTitle: String,
+    val playChecklistTitle: String,
+    val editorAutoFixLabel: String,
+    val editorErrorsLabel: String,
+    val editorCleanLabel: String,
+    val editorAutocompleteLabel: String,
+    val onlinePill: String,
+    val localPill: String,
+    val saveLabel: String,
+    val cancelLabel: String,
+    val shareLabel: String,
+    val copyLabel: String,
+)
+
+object AppStrings {
+    fun of(language: AppLanguage): LocalizedStrings = when (language) {
+        AppLanguage.EN -> LocalizedStrings(
+            appTitle = "ApkForge",
+            tabForge = "Forge",
+            tabFiles = "Files",
+            tabCloud = "Cloud",
+            tabKeys = "Keys",
+            tabTools = "Tools",
+            buildModeTitle = "Build Engine Mode",
+            offlineLabel = "Offline",
+            onlineLabel = "Online",
+            buildOfflineCta = "Build Real Signed APK (Offline)",
+            buildOnlineCta = "Push & Build Online (GitHub CI)",
+            configureOnlineCta = "Configure & Build Online (Cloud CI)",
+            settingsTitle = "Custom Studio Settings",
+            languageSectionTitle = "Interface & AI Language",
+            autoSwitchOnlineLabel = "Auto-select Online mode for heavy SDK ZIPs",
+            cloudNotifyLabel = "Notify when Cloud build finishes",
+            aiAssistantTitle = "Gemini AI Studio",
+            aiLanguageBadgePrefix = "AI Language",
+            uploadSecretsTitle = "Upload Secrets to GitHub",
+            exportKeystoreB64Label = "Export Base64",
+            branchLabel = "Branch",
+            variantLabel = "Build Variant",
+            downloadLogLabel = "Save / Share .log",
+            compareOfflineOnlineLabel = "Compare Offline vs Online APK",
+            analyticsTitle = "Build Analytics & Size Breakdown",
+            iconSplashStudioTitle = "Adaptive Icon & Splash Studio",
+            playChecklistTitle = "Release Notes & Play Store Checklist",
+            editorAutoFixLabel = "Auto-Fix",
+            editorErrorsLabel = "issue(s)",
+            editorCleanLabel = "Syntax OK",
+            editorAutocompleteLabel = "Suggestions",
+            onlinePill = "ONLINE",
+            localPill = "LOCAL",
+            saveLabel = "Save",
+            cancelLabel = "Cancel",
+            shareLabel = "Share",
+            copyLabel = "Copy",
+        )
+
+        AppLanguage.UR -> LocalizedStrings(
+            appTitle = "ApkForge",
+            tabForge = "فورج",
+            tabFiles = "فائلیں",
+            tabCloud = "کلاؤڈ",
+            tabKeys = "کیز",
+            tabTools = "ٹولز",
+            buildModeTitle = "بلڈ انجن موڈ",
+            offlineLabel = "آف لائن",
+            onlineLabel = "آن لائن",
+            buildOfflineCta = "اصلی سائنڈ APK بنائیں (آف لائن)",
+            buildOnlineCta = "آن لائن پش اور بلڈ (GitHub CI)",
+            configureOnlineCta = "آن لائن کلاؤڈ بلڈ سیٹ کریں",
+            settingsTitle = "اسٹوڈیو سیٹنگز",
+            languageSectionTitle = "ایپ اور AI کی زبان",
+            autoSwitchOnlineLabel = "ہیوی SDK ZIP پر خودکار آن لائن موڈ",
+            cloudNotifyLabel = "کلاؤڈ بلڈ مکمل ہونے پر نوٹیفکیشن",
+            aiAssistantTitle = "جیمنی AI اسٹوڈیو",
+            aiLanguageBadgePrefix = "AI زبان",
+            uploadSecretsTitle = "GitHub Secrets اپلوڈ کریں",
+            exportKeystoreB64Label = "Base64 ایکسپورٹ",
+            branchLabel = "برانچ",
+            variantLabel = "بلڈ ویرینٹ",
+            downloadLogLabel = "لاگ فائل محفوظ/شیئر",
+            compareOfflineOnlineLabel = "آف لائن بمقابلہ آن لائن APK موازنہ",
+            analyticsTitle = "بلڈ اینالیٹکس اور سائز تفصیل",
+            iconSplashStudioTitle = "کسٹم آئیکن اور سپلیش اسٹوڈیو",
+            playChecklistTitle = "ریلیز نوٹس اور پلے اسٹور چیک لسٹ",
+            editorAutoFixLabel = "آٹو فکس",
+            editorErrorsLabel = "مسئلے",
+            editorCleanLabel = "سنٹیکس ٹھیک",
+            editorAutocompleteLabel = "تجاویز",
+            onlinePill = "آن لائن",
+            localPill = "آف لائن",
+            saveLabel = "محفوظ کریں",
+            cancelLabel = "منسوخ",
+            shareLabel = "شیئر",
+            copyLabel = "کاپی",
+        )
+
+        AppLanguage.HI -> LocalizedStrings(
+            appTitle = "ApkForge",
+            tabForge = "फोर्ज",
+            tabFiles = "फ़ाइलें",
+            tabCloud = "क्लाउड",
+            tabKeys = "कीज़",
+            tabTools = "टूल्स",
+            buildModeTitle = "बिल्ड इंजन मोड",
+            offlineLabel = "ऑफ़लाइन",
+            onlineLabel = "ऑनलाइन",
+            buildOfflineCta = "असली साइन्ड APK बनाएं (ऑफ़लाइन)",
+            buildOnlineCta = "ऑनलाइन पुश और बिल्ड (GitHub CI)",
+            configureOnlineCta = "ऑनलाइन क्लाउड बिल्ड सेट करें",
+            settingsTitle = "स्टूडियो सेटिंग्स",
+            languageSectionTitle = "ऐप और AI भाषा",
+            autoSwitchOnlineLabel = "हेवी SDK ZIP के लिए ऑटो ऑनलाइन मोड",
+            cloudNotifyLabel = "क्लाउड बिल्ड पूरा होने पर सूचना दें",
+            aiAssistantTitle = "जेमिनी AI स्टूडियो",
+            aiLanguageBadgePrefix = "AI भाषा",
+            uploadSecretsTitle = "GitHub Secrets अपलोड करें",
+            exportKeystoreB64Label = "Base64 निर्यात",
+            branchLabel = "ब्रांच",
+            variantLabel = "बिल्ड वेरिएंट",
+            downloadLogLabel = "लॉग फ़ाइल सेव/शेयर",
+            compareOfflineOnlineLabel = "ऑफ़लाइन बनाम ऑनलाइन APK तुलना",
+            analyticsTitle = "बिल्ड एनालिटिक्स और आकार विवरण",
+            iconSplashStudioTitle = "कस्टम आइकन और स्प्लैश स्टूडियो",
+            playChecklistTitle = "रिलीज़ नोट्स और प्ले स्टोर चेकलिस्ट",
+            editorAutoFixLabel = "ऑटो-फ़िक्स",
+            editorErrorsLabel = "समस्याएं",
+            editorCleanLabel = "सिंटैक्स सही",
+            editorAutocompleteLabel = "सुझाव",
+            onlinePill = "ऑनलाइन",
+            localPill = "लोकल",
+            saveLabel = "सेव करें",
+            cancelLabel = "रद्द करें",
+            shareLabel = "शेयर",
+            copyLabel = "कॉपी",
+        )
+
+        AppLanguage.AR -> LocalizedStrings(
+            appTitle = "ApkForge",
+            tabForge = "البناء",
+            tabFiles = "الملفات",
+            tabCloud = "السحابة",
+            tabKeys = "المفاتيح",
+            tabTools = "الأدوات",
+            buildModeTitle = "وضع محرك البناء",
+            offlineLabel = "دون اتصال",
+            onlineLabel = "متصل",
+            buildOfflineCta = "إنشاء APK موقّع حقيقي (محلي)",
+            buildOnlineCta = "رفع وبناء سحابي (GitHub CI)",
+            configureOnlineCta = "إعداد البناء السحابي",
+            settingsTitle = "إعدادات الاستوديو",
+            languageSectionTitle = "لغة التطبيق والذكاء الاصطناعي",
+            autoSwitchOnlineLabel = "اختيار الوضع السحابي تلقائياً لمشاريع SDK الثقيلة",
+            cloudNotifyLabel = "إشعار عند اكتمال البناء السحابي",
+            aiAssistantTitle = "استوديو Gemini AI",
+            aiLanguageBadgePrefix = "لغة AI",
+            uploadSecretsTitle = "رفع أسرار GitHub",
+            exportKeystoreB64Label = "تصدير Base64",
+            branchLabel = "الفرع",
+            variantLabel = "نوع البناء",
+            downloadLogLabel = "حفظ/مشاركة السجل",
+            compareOfflineOnlineLabel = "مقارنة APK المحلي مع السحابي",
+            analyticsTitle = "تحليلات البناء وتوزيع الأحجام",
+            iconSplashStudioTitle = "استوديو الأيقونة وشاشة البداية",
+            playChecklistTitle = "ملاحظات الإصدار وقائمة متجر Play",
+            editorAutoFixLabel = "إصلاح تلقائي",
+            editorErrorsLabel = "ملاحظات",
+            editorCleanLabel = "البنية سليمة",
+            editorAutocompleteLabel = "اقتراحات",
+            onlinePill = "متصل",
+            localPill = "محلي",
+            saveLabel = "حفظ",
+            cancelLabel = "إلغاء",
+            shareLabel = "مشاركة",
+            copyLabel = "نسخ",
+        )
+    }
+
+    fun of(code: String?): LocalizedStrings = of(AppLanguage.fromCode(code))
+}
