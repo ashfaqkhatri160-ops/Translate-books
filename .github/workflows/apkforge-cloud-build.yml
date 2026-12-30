@@ -8,7 +8,7 @@ on:
         required: false
         type: choice
         options: [ release, debug ]
-        default: 'debug'
+        default: 'release'
       output_format:
         description: 'Output artifact (apk or aab)'
         required: false
@@ -47,9 +47,12 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+
       - name: Ensure Android Platform 35 & Build-Tools
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" || sdkmanager "platform-tools" "platforms;android-35"
 
       - name: Setup Gradle Cache
