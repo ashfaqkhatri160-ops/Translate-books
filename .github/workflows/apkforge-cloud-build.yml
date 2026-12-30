@@ -20,15 +20,15 @@ on:
         required: false
         type: boolean
         default: false
-  push:
-    branches: [ main, master ]
+  
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: apkforge-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-apk:
@@ -85,7 +85,14 @@ jobs:
               gradle wrapper --gradle-version 8.9
             fi
             chmod +x gradlew
-            TASK="${{ inputs.output_format == 'aab' && (inputs.build_type == 'debug' && 'bundleDebug' || 'bundleRelease') || (inputs.output_format == 'apk' && (inputs.build_type == 'debug' && 'assembleDebug' || 'assembleRelease') || 'assembleRelease') }}"
+          BUILD_TYPE="${{ github.event.inputs.build_type || 'release' }}"
+OUTPUT_FORMAT="${{ github.event.inputs.output_format || 'apk' }}"
+MINIFY="${{ github.event.inputs.enable_proguard || 'false' }}"
+TASK="assembleRelease"
+if [ "$OUTPUT_FORMAT" = "aab" ]; then
+  if [ "$BUILD_TYPE" = "debug" ]; then TASK="bundleDebug"; else TASK="bundleRelease"; fi
+else
+  if [ "$BUILD_TYPE" = "debug" ]; then TASK="assembleDebug"; else TASK="assembleRelease"; fifi
             MINIFY="${{ inputs.enable_proguard || 'false' }}"
             if [ -n "${APKFORGE_KEYSTORE_PATH:-}" ] && [ -f "$APKFORGE_KEYSTORE_PATH" ] && [ ! -f "key.properties" ]; then
               cat > key.properties <<EOF
