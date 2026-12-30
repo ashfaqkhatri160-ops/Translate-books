@@ -70,46 +70,47 @@ jobs:
             echo "Jetpack Compose configuration detected."
           fi
 
-      - name: Build Android / Compose APK (Release)
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -f "build.gradle.kts" ] || [ -f "build.gradle" ] || [ -f "gradlew" ]; then
-            printf "sdk.dir=%s\n" "$ANDROID_HOME" > local.properties
-            if [ ! -f "gradle.properties" ]; then
-              printf "android.useAndroidX=true\norg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8\norg.gradle.parallel=true\n" > gradle.properties
-            fi
-            if [ ! -f "gradlew" ]; then
-              gradle wrapper --gradle-version 8.9
-            fi
-            chmod +x gradlew
-          BUILD_TYPE="${{ github.event.inputs.build_type || 'release' }}"
-OUTPUT_FORMAT="${{ github.event.inputs.output_format || 'apk' }}"
-MINIFY="${{ github.event.inputs.enable_proguard || 'false' }}"
-TASK="assembleRelease"
-if [ "$OUTPUT_FORMAT" = "aab" ]; then
-  if [ "$BUILD_TYPE" = "debug" ]; then TASK="bundleDebug"; else TASK="bundleRelease"; fi
-else
-  if [ "$BUILD_TYPE" = "debug" ]; then TASK="assembleDebug"; else TASK="assembleRelease"; fifi
-            MINIFY="${{ inputs.enable_proguard || 'false' }}"
-            if [ -n "${APKFORGE_KEYSTORE_PATH:-}" ] && [ -f "$APKFORGE_KEYSTORE_PATH" ] && [ ! -f "key.properties" ]; then
-              cat > key.properties <<EOF
-          storePassword=${KEYSTORE_PASSWORD:-}
-          keyPassword=${KEY_PASSWORD:-${KEYSTORE_PASSWORD:-}}
-          keyAlias=${KEY_ALIAS:-}
-          storeFile=$APKFORGE_KEYSTORE_PATH
-          EOF
-            fi
-            ./gradlew "$TASK" -Papkforge.abis="arm64-v8a,armeabi-v7a" -Papkforge.minify="$MINIFY" --no-daemon --stacktrace
-          fi
-          if [ ! -f "build.gradle.kts" ] && [ ! -f "build.gradle" ] && [ ! -f "gradlew" ]; then
-            echo "::error::No Gradle build script found in repository root."
-            exit 1
-          fi
-      - name: Verify Signatures, 16KB ELF Alignment & SHA-256 Summary
-        run: |
+       - name: Build Android / Compose APK (Release)
+  env:
+    KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+    KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+    KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+  run: |
+    if [ -f "build.gradle.kts" ] || [ -f "build.gradle" ] || [ -f "gradlew" ]; then
+      printf "sdk.dir=%s\n" "$ANDROID_HOME" > local.properties
+      if [ ! -f "gradle.properties" ]; then
+        printf "android.useAndroidX=true\norg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8\norg.gradle.parallel=true\n" > gradle.properties
+      fi
+      if [ ! -f "gradlew" ]; then
+        gradle wrapper --gradle-version 8.9
+      fi
+      chmod +x gradlew
+
+      BUILD_TYPE="${{ github.event.inputs.build_type || 'release' }}"
+      OUTPUT_FORMAT="${{ github.event.inputs.output_format || 'apk' }}"
+      MINIFY="${{ github.event.inputs.enable_proguard || 'false' }}"
+
+      TASK="assembleRelease"
+      if [ "$OUTPUT_FORMAT" = "aab" ]; then
+        if [ "$BUILD_TYPE" = "debug" ]; then TASK="bundleDebug"; else TASK="bundleRelease"; fi
+      else
+        if [ "$BUILD_TYPE" = "debug" ]; then TASK="assembleDebug"; else TASK="assembleRelease"; fi
+      fi
+
+      if [ -n "${APKFORGE_KEYSTORE_PATH:-}" ] && [ -f "$APKFORGE_KEYSTORE_PATH" ] && [ ! -f "key.properties" ]; then
+        cat > key.properties <<EOF
+    storePassword=${KEYSTORE_PASSWORD:-}
+    keyPassword=${KEY_PASSWORD:-${KEYSTORE_PASSWORD:-}}
+    keyAlias=${KEY_ALIAS:-}
+    storeFile=$APKFORGE_KEYSTORE_PATH
+    EOF
+      fi
+      ./gradlew "$TASK" -Papkforge.abis="arm64-v8a,armeabi-v7a" -Papkforge.minify="$MINIFY" --no-daemon --stacktrace
+    fi
+    if [ ! -f "build.gradle.kts" ] && [ ! -f "build.gradle" ] && [ ! -f "gradlew" ]; then
+      echo "::error::No Gradle build script found in repository root."
+      exit 1
+    fi|
           echo "## ApkForge Build Verification — apkforge" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Ecosystem:** Android (Kotlin / Java)" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Variant:** Release (apk) · 16KB Check: true" >> "$GITHUB_STEP_SUMMARY"
